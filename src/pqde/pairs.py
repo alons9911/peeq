@@ -1,4 +1,4 @@
-"""Query pairs (Table 2): resolve a pair specification into the two populations."""
+"""Query pairs (configs/pairs.yaml): resolve a pair specification into the two populations."""
 
 from __future__ import annotations
 

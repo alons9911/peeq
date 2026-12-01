@@ -59,7 +59,7 @@ NAME = _method_names()
 OUT = ROOT / os.environ.get("PQDE_FIG_OUT", "figures")
 
 DS_ORDER = ["adult", "acsincome", "tax", "compas", "law", "meps"]  # refinement pairs only (2026-11-27)
-# CQA and contrast datasets, out of the experiments for now: "tax_dirty", "hospital", "ipums"
+# CQA and IPUMS-CPS datasets, not part of the paper's experiments: "tax_dirty", "hospital", "ipums"
 DS_TITLE = {"adult": "Adult", "acsincome": "ACSIncome", "tax": "Tax", "compas": "COMPAS", "law": "Law Students",
             "meps": "MEPS", "tax_dirty": "Tax-dirty (CQA)",
             "hospital": "Hospital (CQA)", "ipums": "IPUMS-CPS (contrast)",
@@ -610,7 +610,7 @@ def fig_case(pid: str, rounds: list[int] | None, name: str, q_names=("Q", "Q'"),
 
 CASES = [("A2", "case_a2", ("$Q_1$", "$Q_2$")), ("ACS_Q1C1", "case_acs", ("$Q_1$", "$Q_2$")),
          ("CO1", "case_co1", ("$Q_1$", "$Q_2$")), ("XS1", "case_sx1", ("$Q_1$", "$Q_2$"))]
-# CQA and contrast case studies, out of the chapter for now:
+# CQA and IPUMS-CPS case studies, not part of the paper:
 # CASES = [("A2", "case_a2", ("$Q_1$", "$Q_2$")), ("ACS_Q1C1", "case_acs", ("$Q_1$", "$Q_2$")),
 #          ("C1", "case_c1", ("$Q_1$", r"$Q_2=Q_\Sigma$")), ("I1", "case_i1", ("$Q_1$ (men)", "$Q_2$ (women)"))]
 

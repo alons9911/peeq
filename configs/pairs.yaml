@@ -1,8 +1,9 @@
-# The twelve query pairs of Table 2.
+# The query pairs. The paper uses the 36 refinements of configs/experiments.yaml and the 34 contrasts of
+# configs/experiments_contrast.yaml; the other pairs are not part of its experiments.
 #
 # kind: refinement  -> q2 is the refined query Q'.  `q2: auto` runs the
 #                      ERICA-style refinement search of pqde.refinement on q1 and
-#                      the constraint(s) (used for the pairs the paper leaves TBD).
+#                      the constraint(s).
 # kind: cqa         -> q2 is the consistent answer Q_Sigma(D) of q1 under the
 #                      dataset's functional dependencies.  `q1: {auto: Attr}`
 #                      applies the selection rule of Section 5.1 to Attr.
@@ -12,7 +13,7 @@
 #              {where: <predicate>, ...}.
 
 A1:
-  source: "ours: replaces the draft's pair (Q' dropped a condition: not a minimal refinement); Q' from our exact ERICA-style search"
+  source: "ours: Q' from our exact ERICA-style search"
   dataset: adult
   kind: refinement
   q1: "occupation = 'Craft-repair' AND hoursPerWeek >= 40"
@@ -21,7 +22,7 @@ A1:
   paper: {size_q1: 5447, size_q2: 9445, share_q1: 0.047, share_q2: 0.295}
 
 A2:
-  source: "paper (Table 2): the running example of the draft"
+  source: "the running example of the paper (A1 in the paper)"
   dataset: adult
   kind: refinement
   q1: "education IN ('Bachelors', 'Masters') AND hoursPerWeek >= 50"
@@ -29,8 +30,8 @@ A2:
   constraints: [{attr: gender, value: Female, min_share: 0.25}]
   paper: {share_q1: 0.195, share_q2: 0.306, size_q1: 3055, size_q2: 2453}
 
-A3:  # TBD in the paper: chosen here, Q' produced by the refinement search
-  source: "ours: query chosen for this stack, Q' from our ERICA-style search (TBD in the draft)"
+A3:  # Q' produced by the refinement search
+  source: "ours: Q' from our ERICA-style search"
   dataset: adult
   kind: refinement
   q1: "maritalStatus = 'Married-civ-spouse' AND hoursPerWeek >= 45"
@@ -38,7 +39,7 @@ A3:  # TBD in the paper: chosen here, Q' produced by the refinement search
   constraints: [{attr: gender, value: Female, min_share: 0.25}]
 
 T1:
-  source: "ours: replaces the draft's pair (its Q satisfied its constraint); Q' from our exact ERICA-style search"
+  source: "ours: Q' from our exact ERICA-style search"
   dataset: tax
   kind: refinement
   q1: "Rate >= 6 AND HasChild = 'Y'"
@@ -46,16 +47,16 @@ T1:
   constraints: [{where: "Salary <= 40000", min_share: 0.3}]
   paper: {size_q1: 33138, size_q2: 48007, share_q1: 0.279, share_q2: 0.308}
 
-T2:  # TBD in the paper (sanity check: the refinement must bring in parents)
-  source: "ours: query chosen for this stack, Q' from our ERICA-style search (TBD in the draft)"
+T2:  # sanity check: the refinement must bring in parents
+  source: "ours: Q' from our ERICA-style search"
   dataset: tax
   kind: refinement
   q1: "MaritalStatus = 'S' AND HasChild = 'N' AND Salary >= 50000"
   q2: auto
   constraints: [{attr: HasChild, value: "Y", min_share: 0.30}]
 
-T3:  # TBD in the paper (high earners in low-tax places; constraint on taxed share)
-  source: "ours: query chosen for this stack, Q' from our ERICA-style search (TBD in the draft)"
+T3:  # high earners in low-tax places; constraint on taxed share
+  source: "ours: Q' from our ERICA-style search"
   dataset: tax
   kind: refinement
   q1: "Salary >= 60000 AND Rate <= 2"
@@ -63,40 +64,40 @@ T3:  # TBD in the paper (high earners in low-tax places; constraint on taxed sha
   constraints: [{where: "Rate > 0", min_share: 0.40}]
 
 S1:
-  source: "paper (Table 2), on the synthetic StackOverflow stand-in (not used: replaced by IPUMS)"
+  source: "on a synthetic StackOverflow stand-in (not used in the paper)"
   dataset: stackoverflow
   kind: contrast
   q1: "YearsCodePro >= 10"
   q2: "YearsCodePro < 4"
 
 S2:
-  source: "paper (Table 2), on the synthetic StackOverflow stand-in (not used: replaced by IPUMS)"
+  source: "on a synthetic StackOverflow stand-in (not used in the paper)"
   dataset: stackoverflow
   kind: contrast
   q1: "WorkRemote = 'Fully remote'"
   q2: "WorkRemote = 'On-site'"
 
 S3:
-  source: "paper (Table 2), on the synthetic StackOverflow stand-in (not used: replaced by IPUMS)"
+  source: "on a synthetic StackOverflow stand-in (not used in the paper)"
   dataset: stackoverflow
   kind: contrast
   q1: "JobSat > 5 AND UsingAI = 'Yes'"
   q2: "JobSat > 5 AND UsingAI = 'No'"
 
 H1:
-  source: "paper (Table 2); constraints: our 3 FDs"
+  source: "CQA pair (not used in the paper); constraints: our 3 FDs"
   dataset: hospital
   kind: cqa
   q1: "HospitalType = 'acute care hospitals'"
 
 H2:
-  source: "paper's selection rule (Section 5.1) applied by this stack; constraints: our 3 FDs"
+  source: "CQA pair (not used in the paper), chosen by a selection rule; constraints: our 3 FDs"
   dataset: hospital
   kind: cqa
   q1: {auto: EmergencyService}
 
 H3:
-  source: "paper's selection rule (Section 5.1) applied by this stack; constraints: our 3 FDs"
+  source: "CQA pair (not used in the paper), chosen by a selection rule; constraints: our 3 FDs"
   dataset: hospital
   kind: cqa
   q1: {auto: HospitalOwner}
@@ -109,7 +110,7 @@ H3:
 # `aggregate` is the attribute whose AVG the analyst is assumed to compute.
 
 R1:  # graduate degrees + long hours; >= 30% women
-  source: "ours: pair search of this stack (pqde run search)"
+  source: "ours: our pair search (pqde run search)"
   dataset: adult
   kind: refinement
   role: surprising
@@ -119,7 +120,7 @@ R1:  # graduate degrees + long hours; >= 30% women
   constraints: [{attr: gender, value: Female, min_share: 0.30}]
 
 R2:  # married professionals; >= 15% non-White
-  source: "ours: pair search of this stack (pqde run search)"
+  source: "ours: our pair search (pqde run search)"
   dataset: adult
   kind: refinement
   role: surprising
@@ -129,7 +130,7 @@ R2:  # married professionals; >= 15% non-White
   constraints: [{attr: race, values: [Black, Asian-Pac-Islander, Amer-Indian-Eskimo, Other], min_share: 0.15}]
 
 R3:  # married, 40+; >= 30% women -> the refinement moves to widows and divorcees over 60
-  source: "ours: pair search of this stack (pqde run search)"
+  source: "ours: our pair search (pqde run search)"
   dataset: adult
   kind: refinement
   role: surprising
@@ -139,7 +140,7 @@ R3:  # married, 40+; >= 30% women -> the refinement moves to widows and divorcee
   constraints: [{attr: gender, value: Female, min_share: 0.30}]
 
 R4:  # long-hours professionals; >= 25% under 30
-  source: "ours: pair search of this stack (pqde run search)"
+  source: "ours: our pair search (pqde run search)"
   dataset: adult
   kind: refinement
   role: surprising
@@ -149,7 +150,7 @@ R4:  # long-hours professionals; >= 25% under 30
   constraints: [{where: "age < 30", min_share: 0.25}]
 
 R5:  # low-income, low-tax filers; at least half must pay some tax
-  source: "ours: pair search of this stack (pqde run search)"
+  source: "ours: our pair search (pqde run search)"
   dataset: tax
   kind: refinement
   role: surprising
@@ -159,7 +160,7 @@ R5:  # low-income, low-tax filers; at least half must pay some tax
   constraints: [{where: "Rate > 0", min_share: 0.50}]
 
 R6:  # sanity check: dropping HasChild brings in parents and nothing else
-  source: "ours: pair search of this stack (pqde run search)"
+  source: "ours: our pair search (pqde run search)"
   dataset: tax
   kind: refinement
   role: sanity
@@ -193,7 +194,7 @@ C3:  # low-tax filers of the Pacific division (24% of the answer is removed)
   q1: "State IN ('AK', 'CA', 'HI', 'OR', 'WA') AND Rate <= 3"
 
 C4:  # the paper's H1 on the hospital benchmark
-  source: "paper (Table 2, = H1); duplicate of H1 kept for the case-study set"
+  source: "duplicate of H1 (not used in the paper)"
   dataset: hospital
   kind: cqa
   role: small-data
@@ -459,7 +460,7 @@ ACS_Q4C8:
     - {where: "RAC1P = 1", max_count: 1862}
     - {where: "SEX = 'M'", max_count: 1727}
 
-# --- refinement-only experiments (approved 2026-11-27): Q' from our ERICA-style search
+# --- refinements of the experiments: Q' from our ERICA-style search
 #     (scripts/search_refinement_pairs.py; results/pair_search/refinement_<dataset>.csv).
 CO1:
   source: "ours: Erica's COMPAS attributes and groups (github.com/alons9911/Query_refinement); Q' from our ERICA-style search"

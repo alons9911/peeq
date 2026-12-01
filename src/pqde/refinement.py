@@ -16,7 +16,7 @@ condition ``|c - c'| / range(A)``, for a categorical one the Jaccard distance
 of the value sets, and 1 for a dropped condition.
 
 The framework itself treats ``Q'`` as a black box (Section 2.2); this module
-only *produces* the pairs A3, T2, T3 whose refined queries the paper leaves TBD.
+only *produces* the refined queries of the pairs A3, T2 and T3.
 """
 
 from __future__ import annotations

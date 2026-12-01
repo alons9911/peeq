@@ -1,7 +1,7 @@
 """Command line interface.
 
     pqde data [--force]                      download / prepare all datasets
-    pqde pairs [IDS...]                      resolve the query pairs of Table 2 and print them
+    pqde pairs [IDS...]                      resolve query pairs and print them
     pqde explain PAIR [--epsilon 1 --k 5 --seed 0]   one private run, printed
     pqde run EXP [--pairs ...] [--quick] [--trials N] [--out DIR]
                                              EXP in e1..e6, search (case-study pair search), cases (R1-R6, C1-C4)

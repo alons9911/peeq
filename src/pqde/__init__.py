@@ -10,7 +10,7 @@ Reproduction of the algorithms and experiments of the paper
 * :mod:`pqde.baselines`   B1-B3 and ApproxRatio (Section 5.1)
 * :mod:`pqde.refinement`  ERICA-style query refinement (Definition 2.5)
 * :mod:`pqde.cqa`         conflict-hypergraph consistent answers (Definition 2.7)
-* :mod:`pqde.pairs`       the twelve query pairs of Table 2
+* :mod:`pqde.pairs`       the query pairs (configs/pairs.yaml)
 * :mod:`pqde.experiments` E1-E5
 """
 

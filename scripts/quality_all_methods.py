@@ -1,4 +1,4 @@
-"""Table 2 with every method: ApproxRatio, attribute@k and coverage against OPT at the defaults.
+"""Quality with every method (Table 7): ApproxRatio, attribute@k and coverage against OPT at the defaults.
 
 PEEQ, SingleStage and Random come from the stored runs (<results>/rescored, <results>/e8/view_profile.csv,
 the same numbers as Table 3); OptPEEQ releases what PEEQ releases (identity check), so it repeats PEEQ.

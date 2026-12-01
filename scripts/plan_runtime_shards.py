@@ -44,7 +44,7 @@ for n, js in enumerate(shards, 1):
     js.sort(key=lambda j: -j[0])
     with open(f"scripts/shards/rt-{n}.jobs", "w") as f:
         f.write("# Running-time rerun, every method (PEEQ, OptPEEQ, NonPrivate, Exhaustive, B3, OPT, SingleStage,\n"
-                "# EXH_ALL, EXH_NAIVE), our 36 refinement pairs + Erica's 10 pairs; approved 2026-11-27.\n"
+                "# EXH_ALL, EXH_NAIVE), our 36 refinement pairs + Erica's 10 pairs.\n"
                 f"# Estimated makespan {makespan(js):.0f} h (4 jobs at a time), longest job first.\n")
         for h, e, p in js:
             f.write(f"{e} {p}\n")

@@ -1,6 +1,6 @@
 """Every number of the experiments section, from results_all/ (all 70 pairs) or a new run in results/.
 
-Prints Table 2 (quality at the defaults), the rows of Table 3 (one parameter varied) and the numbers
+Prints the quality at the defaults (Table 3), the effect of each parameter (Figures 5 and 6) and the numbers
 quoted in the text.  Means over the runs of a pair, then over the pairs of a dataset; "all" weights the
 pairs equally.
 
@@ -70,7 +70,7 @@ T = pd.DataFrame({
     "cov_Single": by_ds(vp[vp.set == "SingleStage"].set_index("pair").coverage),
     "cov_BF": by_ds(rn.cov_BF),
 })
-print("== Table 2 (quality at the defaults)")
+print("== quality at the defaults (Table 3)")
 print(T.round(2).to_string())
 print("mean of the dataset means (PrivExpl):", round(T.loc[ORDER, "PrivExpl"].mean(), 3))
 if KIND is not None and BASE != "results":  # the summary rows of each kind

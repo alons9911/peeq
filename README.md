@@ -16,7 +16,7 @@ retains the views that are representative and cover the outputs (Algorithm 1), a
 pip install -e ".[test]"                                  # Python >= 3.10: numpy, pandas, matplotlib, pyyaml (+ pytest)
 python -m pqde data adult acsincome tax compas law meps   # download the six datasets into data/raw/
 python -m pytest -q                                       # unit tests
-python -m pqde explain A2 --epsilon 1 --seed 0            # one private release of the running example, printed
+python -m pqde explain A2 --epsilon 1 --seed 0            # one private release of the running example (A1 in the paper)
 ```
 
 `results_all/` holds every result of the paper, so all its figures, tables and numbers can be redrawn without running

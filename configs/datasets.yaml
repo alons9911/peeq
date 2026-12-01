@@ -24,7 +24,7 @@ adult:
   extra_explain_attrs: [capitalGain, capitalLoss, nativeCountry]
   explain_attrs: [age, workclass, education, maritalStatus, occupation, relationship, race, gender, hoursPerWeek, income]
   ref_attrs: [age, workclass, education, maritalStatus, occupation, relationship, race, gender, hoursPerWeek, income]
-  # |P| = 1,048 public views (the paper reports 1,052)
+  # |P| = 1,144 public views for the refinements (a contrast also excludes its grouping attribute and its proxies)
   view_attrs: [workclass, education, occupation, race, gender, hoursPerWeek]
 
 tax:

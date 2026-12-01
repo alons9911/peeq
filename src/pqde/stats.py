@@ -36,7 +36,7 @@ is the same whichever is used.
     No view statistics at all (``m, s1, s2, rep`` stay zero, so ``use`` is meaningless); only the
     explanation histograms are materialised, lazily, by the method itself.
 
-``rep="closed_form"``  (only valid at gamma_R = N, the setting of earlier drafts; not usable at Eq. (4))
+``rep="closed_form"``  (only valid at gamma_R = N; not usable at Eq. (4))
     At ``gamma_R = N`` every summand of Eq. (2) is non-negative, so
     ``Rep_N(p, D) = (2m + N) / (2(m + N))`` (Eq. (10)) for every view: the
     reference-attribute histograms are not needed for the view stage at all.

@@ -52,7 +52,7 @@ CONTRAST_GROUPS = [
     ("law", r"Law Students: contrasts between groups in the style of DPXPlain (ours)."),
     ("meps", r"MEPS: contrasts between groups in the style of DPXPlain (ours)."),
 ]
-# CQA and contrast pairs, out of the experiments for now: written to the tables as comments
+# CQA and IPUMS-CPS pairs, not part of the paper's experiments: written to the tables as comments
 COMMENTED_GROUPS = [
     ("tax_dirty", r"Tax-dirty~\cite{MahdaviAFMOST19}: consistent answers under the Tax rules of~\cite{NiMZWLY24} (ours)."),
     ("hospital", r"Hospital~\cite{rekatsinas2017}: consistent answers under $\texttt{HospitalName}\to\texttt{ZipCode}$, $\texttt{HospitalName}\to\texttt{PhoneNumber}$, $\texttt{ZipCode}\to\texttt{City}$ (ours)."),
@@ -224,7 +224,7 @@ def pairs_table() -> Path:
     # the 36 pairs fit on one page as one table
     lines += part(GROUPS, True)
     lines += [""] + part(CONTRAST_GROUPS, False, contrasts=True)
-    lines += ["", "% CQA and contrast pairs, out of the experiments for now:"] + ["% " + x for x in part(COMMENTED_GROUPS, False)]
+    lines += ["", "% CQA and IPUMS-CPS pairs, not part of the experiments:"] + ["% " + x for x in part(COMMENTED_GROUPS, False)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n")
     return OUT
@@ -233,7 +233,7 @@ def pairs_table() -> Path:
 ATTR_OUT = ROOT / "tables" / "attributes_table.tex"
 DS_NAMES = {"adult": "Adult", "acsincome": "ACSIncome", "tax": "Tax", "compas": "COMPAS", "law": "Law Students",
             "meps": "MEPS"}  # Healthcare (healthcare_erica) is out of the experiments since 2026-11-29
-COMMENTED_DS = {"tax_dirty": "Tax-dirty", "hospital": "Hospital", "ipums": "IPUMS-CPS"}  # out of the experiments for now
+COMMENTED_DS = {"tax_dirty": "Tax-dirty", "hospital": "Hospital", "ipums": "IPUMS-CPS"}  # not part of the paper's experiments
 
 
 def attributes_table() -> Path:
