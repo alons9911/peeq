@@ -1,0 +1,288 @@
+# Public schema of every dataset: which attributes are bucketed, which are
+# explanation attributes (Attrs), reference attributes (A_R) and view attributes.
+# Views are conjunctions of at most `max_view_atoms` (= l) atomic conditions
+# `A = bin` over the view attributes.  Numeric attributes are bucketed into
+# `n_bins` quantile bins (Section 5.1).
+
+adult:
+  # Attributes that determine, or are determined by, another one by definition (Husband / Wife imply male / female and
+  # married).  A contrast on one of them also excludes its proxies from the views and the explanation attributes
+  #, as it excludes the grouping attribute itself (pqde.pairs).
+  group_proxies: {gender: [relationship], maritalStatus: [relationship], relationship: [gender, maritalStatus]}
+  loader: adult
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [age, hoursPerWeek, capitalGain, capitalLoss]
+  # equal-width bins with round edges (left-closed); a separate bin for 0 where most values are 0
+  bins:
+    age: {cuts: [20, 30, 40, 50, 60, 70], labels: ['<20', '20-29', '30-39', '40-49', '50-59', '60-69', '70+']}
+    hoursPerWeek: {cuts: [20, 30, 40, 50, 60], labels: ['<20', '20-29', '30-39', '40-49', '50-59', '60+']}
+    capitalGain: {cuts: [1, 5000, 10000, 15000], labels: ['0', '1-4999', '5000-9999', '10000-14999', '15000+']}
+    capitalLoss: {cuts: [1, 1000, 2000], labels: ['0', '1-999', '1000-1999', '2000+']}
+  categorical: [workclass, education, maritalStatus, occupation, relationship, race, gender, income, nativeCountry]
+  # usable attributes beyond explain_attrs: encoded, used only by the |Attrs| experiment (E7)
+  extra_explain_attrs: [capitalGain, capitalLoss, nativeCountry]
+  explain_attrs: [age, workclass, education, maritalStatus, occupation, relationship, race, gender, hoursPerWeek, income]
+  ref_attrs: [age, workclass, education, maritalStatus, occupation, relationship, race, gender, hoursPerWeek, income]
+  # |P| = 1,048 public views (the paper reports 1,052)
+  view_attrs: [workclass, education, occupation, race, gender, hoursPerWeek]
+
+tax:
+  # The generator derives the exemptions from MaritalStatus and HasChild; a contrast on one of them also excludes its
+  # proxies (see adult).
+  group_proxies: {MaritalStatus: [SingleExemp, MarriedExemp], HasChild: [ChildExemp], SingleExemp: [MaritalStatus],
+                  MarriedExemp: [MaritalStatus], ChildExemp: [HasChild]}
+  loader: tax
+  # The benchmark file has 200,000 rows; set to 500000 to up-sample to the size
+  # quoted in the paper (rows are re-sampled with replacement, seed below).
+  target_rows: null
+  resample_seed: 0
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [Salary, Rate, SingleExemp, MarriedExemp, ChildExemp]
+  # equal-width bins with round edges (left-closed); a separate bin for 0 where most values are 0
+  bins:
+    Salary: {cuts: [20000, 40000, 60000, 80000], labels: ['<20k', '20k-40k', '40k-60k', '60k-80k', '80k-100k']}
+    Rate: {cuts: [2, 4, 6, 8], labels: ['0-2', '2-4', '4-6', '6-8', '8-10']}
+    SingleExemp: {cuts: [1, 3000, 6000, 9000], labels: ['0', '1-2999', '3000-5999', '6000-8999', '9000+']}
+    MarriedExemp: {cuts: [1, 5000, 10000, 15000], labels: ['0', '1-4999', '5000-9999', '10000-14999', '15000+']}
+    ChildExemp: {cuts: [1, 1000, 2000], labels: ['0', '1-999', '1000-1999', '2000+']}
+  categorical: [Gender, State, MaritalStatus, HasChild, AreaCode]
+  # usable attributes beyond explain_attrs: encoded, used only by the |Attrs| experiment (E7)
+  extra_explain_attrs: [AreaCode]
+  explain_attrs: [Gender, State, MaritalStatus, HasChild, Salary, Rate, SingleExemp, MarriedExemp, ChildExemp]
+  ref_attrs: [Gender, State, MaritalStatus, HasChild, Salary, Rate, SingleExemp, MarriedExemp, ChildExemp]
+  view_attrs: [Gender, MaritalStatus, HasChild, Salary, Rate, SingleExemp, MarriedExemp, ChildExemp, State]
+
+tax_dirty:
+  # The same 200k tuples with injected errors; used for consistent query answering.
+  loader: tax_dirty
+  declared_domains: true
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [Salary, Rate, SingleExemp, MarriedExemp, ChildExemp]
+  # equal-width bins with round edges (left-closed); a separate bin for 0 where most values are 0
+  bins:
+    Salary: {cuts: [20000, 40000, 60000, 80000], labels: ['<20k', '20k-40k', '40k-60k', '60k-80k', '80k-100k']}
+    Rate: {cuts: [2, 4, 6, 8], labels: ['0-2', '2-4', '4-6', '6-8', '8-10']}
+    SingleExemp: {cuts: [1, 3000, 6000, 9000], labels: ['0', '1-2999', '3000-5999', '6000-8999', '9000+']}
+    MarriedExemp: {cuts: [1, 5000, 10000, 15000], labels: ['0', '1-4999', '5000-9999', '10000-14999', '15000+']}
+    ChildExemp: {cuts: [1, 1000, 2000], labels: ['0', '1-999', '1000-1999', '2000+']}
+  categorical: [Gender, State, MaritalStatus, HasChild, AreaCode]
+  # usable attributes beyond explain_attrs: encoded, used only by the |Attrs| experiment (E7)
+  extra_explain_attrs: [AreaCode]
+  explain_attrs: [Gender, State, MaritalStatus, HasChild, Salary, Rate, SingleExemp, MarriedExemp, ChildExemp]
+  ref_attrs: [Gender, State, MaritalStatus, HasChild, Salary, Rate, SingleExemp, MarriedExemp, ChildExemp]
+  view_attrs: [Gender, MaritalStatus, HasChild, Salary, Rate, SingleExemp, MarriedExemp, ChildExemp, State]
+  # Integrity constraints: the published Tax rules of Ni et al., "Automatic Data Repair:
+  # Are We Ready to Deploy?", PVLDB 17(10), 2024 (configs/benchmarks/ni2024_rules/tax),
+  # WITHOUT area_code -> state.  Deviation: under subset-repair CQA that one rule, with
+  # the file's 600 state typos, puts 82% of the tuples in conflict (whole area-code
+  # groups), which empties every consistent answer; the rules were written for
+  # cell repair.  With the remaining seven rules 3.9% of the tuples are in conflict.
+  fds:
+    - [Zip, City]
+    - [Zip, State]
+    - [[Zip, HasChild], ChildExemp]
+    - [[Zip, MaritalStatus], SingleExemp]
+    - [[Zip, MaritalStatus], MarriedExemp]
+    - [FName, Gender]
+    - [[Phone, Zip], AreaCode]
+
+stackoverflow:
+  loader: stackoverflow
+  allow_synthetic: true
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [YearsCodePro, JobSat, CompYearly]
+  categorical: [WorkRemote, UsingAI, OrgSize, Country, Age, EdLevel, DevType, UsesPython]
+  top_values: {Country: 10, DevType: 8}
+  explain_attrs: [YearsCodePro, WorkRemote, OrgSize, Country, Age, EdLevel, DevType, UsesPython, UsingAI, JobSat]
+  ref_attrs: [YearsCodePro, WorkRemote, OrgSize, Country, Age, EdLevel, DevType, UsesPython, UsingAI, JobSat]
+  view_attrs: [WorkRemote, OrgSize, Age, EdLevel, UsingAI, UsesPython, JobSat, YearsCodePro, Country]
+
+acsincome:
+  # A spouse (RELP) is married (MAR) by definition; a contrast on one of them also excludes the other
+  # (see adult).
+  group_proxies: {MAR: [RELP], RELP: [MAR]}
+  # ACSIncome (folktables) as distributed with Erica (Li et al., PVLDB 17(2), 2023): 1,664,500 rows,
+  # with Erica's preprocessing (SEX M/F, age/income buckets, occupation groups).
+  loader: acsincome
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [AGEP, WKHP, SCHL]
+  # equal-width bins with round edges (left-closed); SCHL (an ordinal code) by education level
+  bins:
+    AGEP: {cuts: [20, 30, 40, 50, 60, 70], labels: ['<20', '20-29', '30-39', '40-49', '50-59', '60-69', '70+']}
+    WKHP: {cuts: [20, 30, 40, 50, 60], labels: ['<20', '20-29', '30-39', '40-49', '50-59', '60+']}
+    SCHL: {cuts: [16, 18, 20, 21, 22], labels: ['no diploma', 'HS/GED', 'some college', 'associate', 'bachelor', 'graduate']}
+  categorical: [COW, MAR, SEX, RAC1P, RELP, OCCP_bucket, PINCP_bucket, ST, POBP]
+  # usable attributes beyond explain_attrs: encoded, used only by the |Attrs| experiment (E7)
+  extra_explain_attrs: [ST, POBP]
+  top_values: {RAC1P: 5, RELP: 8}
+  explain_attrs: [AGEP, COW, SCHL, MAR, OCCP_bucket, RELP, WKHP, SEX, RAC1P, PINCP_bucket]
+  ref_attrs: [AGEP, COW, SCHL, MAR, OCCP_bucket, RELP, WKHP, SEX, RAC1P, PINCP_bucket]
+  view_attrs: [COW, MAR, SEX, RAC1P, RELP, AGEP, WKHP, SCHL]
+  value_labels:          # ACS codes -> short display names (queries keep the codes)
+    COW: {"1": private, "2": non-profit, "3": local-gov, "4": state-gov, "5": federal-gov,
+          "6": self-emp-not-inc, "7": self-emp-inc, "8": unpaid-family}
+    MAR: {"1": married, "2": widowed, "3": divorced, "4": separated, "5": never-married}
+    RAC1P: {"1": White, "2": Black, "6": Asian, "8": other-race, "9": two-or-more}
+    RELP: {"0": reference-person, "1": spouse, "2": biological-child, "3": adopted-child, "4": stepchild,
+           "5": sibling, "6": parent, "7": grandchild, "8": parent-in-law, "9": child-in-law,
+           "10": other-relative, "11": roomer-boarder, "12": housemate-roommate, "13": unmarried-partner,
+           "14": foster-child, "15": other-nonrelative, "16": inst-group-quarters, "17": noninst-group-quarters}
+
+ipums:
+  # IPUMS-CPS as prepared by DPXPlain (Tao et al., PVLDB 16(1), 2022): 1,146,552 rows.
+  loader: ipums
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [INCTOT]
+  # equal-width bins with round edges (left-closed); AGE brackets in increasing order
+  bins:
+    INCTOT: {cuts: [25000, 50000, 75000, 100000], labels: ['<25k', '25k-50k', '50k-75k', '75k-100k', '100k+']}
+  category_order:
+    AGE: ['(10, 20]', '(20, 30]', '(30, 40]', '(40, 50]', '(50, 60]', '(60, 70]', '(70, 80]', '(80, 90]']
+  categorical: [RELATE, SEX, MARST, RACE, CITIZEN, CLASSWKR, AGE, EDUC]
+  top_values: {RACE: 5, RELATE: 8}     # rare detailed codes fall into "Other"
+  explain_attrs: [RELATE, SEX, MARST, RACE, CITIZEN, CLASSWKR, AGE, EDUC, INCTOT]
+  ref_attrs: [RELATE, SEX, MARST, RACE, CITIZEN, CLASSWKR, AGE, EDUC, INCTOT]
+  view_attrs: [RELATE, SEX, MARST, RACE, CITIZEN, CLASSWKR, AGE, INCTOT]
+
+hospital:
+  loader: hospital
+  # Dom(A) of the categorical attributes is the domain declared by the clean
+  # ground truth; typo values of the dirty relation fall into an "Other" bin.
+  declared_domains: true
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [Score, Sample]
+  # equal-width bins with round edges (left-closed)
+  bins:
+    Score: {cuts: [50, 60, 70, 80, 90], labels: ['<50', '50-59', '60-69', '70-79', '80-89', '90-100']}
+    Sample: {cuts: [100, 200, 300, 400], labels: ['0-99', '100-199', '200-299', '300-399', '400+']}
+  categorical: [City, State, CountyName, HospitalType, HospitalOwner, EmergencyService, Condition, MeasureCode]
+  explain_attrs: [City, CountyName, State, HospitalType, HospitalOwner, EmergencyService, Condition, MeasureCode, Score, Sample]
+  ref_attrs: [City, CountyName, State, HospitalType, HospitalOwner, EmergencyService, Condition, MeasureCode, Score, Sample]
+  view_attrs: [State, HospitalOwner, EmergencyService, Condition, Score, Sample]
+  # integrity constraints used for consistent query answering (Section 5.1)
+  fds:
+    - [HospitalName, ZipCode]
+    - [HospitalName, PhoneNumber]
+    - [ZipCode, City]
+
+compas:
+  # ProPublica COMPAS scores (11,757 defendants), the file of the Erica COMPAS experiments
+  # (github.com/alons9911/Query_refinement); identifying columns dropped by the loader.
+  loader: compas
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [age, priors_count, juv_fel_count, juv_misd_count, juv_other_count, decile_score, v_decile_score]
+  bins:
+    age: {cuts: [25, 35, 45, 55, 65], labels: ['<25', '25-34', '35-44', '45-54', '55-64', '65+']}
+    priors_count: {cuts: [1, 2, 4, 7, 11], labels: ['0', '1', '2-3', '4-6', '7-10', '11+']}
+    juv_fel_count: {cuts: [1, 2], labels: ['0', '1', '2+']}
+    juv_misd_count: {cuts: [1, 2], labels: ['0', '1', '2+']}
+    juv_other_count: {cuts: [1, 2], labels: ['0', '1', '2+']}
+    decile_score: {cuts: [3, 5, 7, 9], labels: ['1-2', '3-4', '5-6', '7-8', '9-10']}
+    v_decile_score: {cuts: [3, 5, 7, 9], labels: ['1-2', '3-4', '5-6', '7-8', '9-10']}
+  category_order:
+    age_cat: ['Less than 25', '25 - 45', 'Greater than 45']
+    score_text: [Low, Medium, High]
+    v_score_text: [Low, Medium, High]
+  categorical: [sex, age_cat, race, c_charge_degree, is_recid, is_violent_recid, score_text, v_score_text]
+  top_values: {race: 4}     # Asian and Native American (98 people) fall into "Other"
+  # usable attributes beyond explain_attrs: encoded, used only by the |Attrs| experiment (E7)
+  extra_explain_attrs: [juv_other_count, v_decile_score, v_score_text]
+  explain_attrs: [sex, age, race, priors_count, juv_fel_count, juv_misd_count, c_charge_degree, is_recid, is_violent_recid, decile_score]
+  ref_attrs: [sex, age, race, priors_count, juv_fel_count, juv_misd_count, c_charge_degree, is_recid, is_violent_recid, decile_score]
+  view_attrs: [sex, age, race, c_charge_degree, priors_count, decile_score, is_recid]
+
+law:
+  # LSAC law students (21,791) as distributed with Rodeo (Campbell et al., PVLDB 17(12), 2024).
+  loader: law
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [LSAT, UGPA, ZFYA, sander_index]
+  bins:
+    LSAT: {cuts: [25, 30, 35, 40, 45], labels: ['<25', '25-29', '30-34', '35-39', '40-44', '45+']}
+    UGPA: {cuts: [2.5, 3.0, 3.5], labels: ['<2.5', '2.5-2.9', '3.0-3.4', '3.5+']}
+    ZFYA: {cuts: [-1.0, -0.5, 0.0, 0.5, 1.0], labels: ['<-1', '-1 to -0.5', '-0.5 to 0', '0 to 0.5', '0.5 to 1', '1+']}
+    sander_index: {cuts: [0.6, 0.7, 0.8, 0.9], labels: ['<0.6', '0.6-0.69', '0.7-0.79', '0.8-0.89', '0.9+']}
+  categorical: [race, sex, region_first, first_pf]
+  top_values: {region_first: 10}   # one student in region PO falls into "Other"
+  explain_attrs: [race, sex, LSAT, UGPA, region_first, ZFYA, sander_index, first_pf]
+  ref_attrs: [race, sex, LSAT, UGPA, region_first, ZFYA, sander_index, first_pf]
+  view_attrs: [race, sex, LSAT, UGPA, region_first, ZFYA, first_pf]
+
+meps:
+  # MEPS 2015 full-year consolidated file (AHRQ HC-181): all 35,427 persons of panels 19 and 20,
+  # with the attributes of the MEPS tasks of the fairness literature (AIF360).
+  loader: meps
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [AGE, UTILIZATION, TOTEXP]
+  bins:
+    AGE: {cuts: [18, 30, 45, 65], labels: ['<18', '18-29', '30-44', '45-64', '65+']}
+    UTILIZATION: {cuts: [1, 5, 10, 20], labels: ['0', '1-4', '5-9', '10-19', '20+']}
+    TOTEXP: {cuts: [1, 1000, 5000, 20000], labels: ['0', '1-999', '1000-4999', '5000-19999', '20000+']}
+  category_order:
+    POVCAT: [poor, near poor, low income, middle income, high income]
+    RTHLTH: [excellent, very good, good, fair, poor]
+    MNHLTH: [excellent, very good, good, fair, poor]
+  categorical: [REGION, SEX, RACE, MARRY, EDUC, POVCAT, INSCOV, EMPST, RTHLTH, MNHLTH, DIABDX, HIBPDX, ACTLIM]
+  # usable attributes beyond explain_attrs: encoded, used only by the |Attrs| experiment (E7)
+  extra_explain_attrs: [EDUC, MNHLTH, HIBPDX, TOTEXP]
+  explain_attrs: [AGE, SEX, RACE, MARRY, POVCAT, INSCOV, EMPST, RTHLTH, DIABDX, UTILIZATION]
+  ref_attrs: [AGE, SEX, RACE, MARRY, POVCAT, INSCOV, EMPST, RTHLTH, DIABDX, UTILIZATION]
+  view_attrs: [AGE, SEX, RACE, POVCAT, INSCOV, REGION, RTHLTH, ACTLIM]
+
+# --- Erica's copies of the data, for the pilot on Erica's stored refinements (not in the experiments) ---
+adult_erica:
+  loader: adult_erica
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [age, hours_per_week, capital_gain, capital_loss, education_num]
+  bins:
+    age: {cuts: [20, 30, 40, 50, 60, 70], labels: ['<20', '20-29', '30-39', '40-49', '50-59', '60-69', '70+']}
+    hours_per_week: {cuts: [20, 30, 40, 50, 60], labels: ['<20', '20-29', '30-39', '40-49', '50-59', '60+']}
+    capital_gain: {cuts: [1, 5000, 10000, 15000], labels: ['0', '1-4999', '5000-9999', '10000-14999', '15000+']}
+    capital_loss: {cuts: [1, 1000, 2000], labels: ['0', '1-999', '1000-1999', '2000+']}
+    education_num: {cuts: [9, 10, 13, 14], labels: ['<9', '9', '10-12', '13', '14+']}
+  categorical: [workclass, education, marital_status, occupation, relationship, race, sex, income, native_country]
+  explain_attrs: [age, workclass, education, marital_status, occupation, relationship, race, sex, hours_per_week, income]
+  ref_attrs: [age, workclass, education, marital_status, occupation, relationship, race, sex, hours_per_week, income]
+  view_attrs: [workclass, education, occupation, race, sex, hours_per_week]
+
+compas_erica:
+  loader: compas_erica
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [age, priors_count, juv_fel_count, juv_misd_count, decile_score]
+  bins:
+    age: {cuts: [25, 35, 45, 55, 65], labels: ['<25', '25-34', '35-44', '45-54', '55-64', '65+']}
+    priors_count: {cuts: [1, 2, 4, 7, 11], labels: ['0', '1', '2-3', '4-6', '7-10', '11+']}
+    juv_fel_count: {cuts: [1, 2], labels: ['0', '1', '2+']}
+    juv_misd_count: {cuts: [1, 2], labels: ['0', '1', '2+']}
+    decile_score: {cuts: [3, 5, 7, 9], labels: ['<3', '3-4', '5-6', '7-8', '9-10']}
+  categorical: [sex, age_cat, race, c_charge_degree, r_charge_degree, is_recid]
+  top_values: {race: 4}
+  explain_attrs: [sex, age, race, priors_count, juv_fel_count, juv_misd_count, c_charge_degree, r_charge_degree, is_recid, decile_score]
+  ref_attrs: [sex, age, race, priors_count, juv_fel_count, juv_misd_count, c_charge_degree, r_charge_degree, is_recid, decile_score]
+  view_attrs: [sex, age, race, c_charge_degree, priors_count, decile_score, is_recid]
+
+healthcare_erica:
+  loader: healthcare_erica
+  n_bins: 6
+  max_view_atoms: 2
+  numeric: [num_children, income, complications]
+  bins:
+    num_children: {cuts: [1, 2, 3, 4], labels: ['0', '1', '2', '3', '4+']}
+    income: {cuts: [50, 100, 150, 200, 300], labels: ['<50', '50-99', '100-149', '150-199', '200-299', '300+']}
+    complications: {cuts: [2, 4, 6, 8], labels: ['<2', '2-3', '4-5', '6-7', '8+']}
+  categorical: [smoker, county, race, age_group, label]
+  explain_attrs: [smoker, county, num_children, race, income, age_group, complications, label]
+  ref_attrs: [smoker, county, num_children, race, income, age_group, complications, label]
+  view_attrs: [smoker, county, race, age_group, num_children, income, complications]
+

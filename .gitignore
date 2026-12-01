@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+# datasets are downloaded by `python -m pqde data`
+data/
+# outputs of a new run and of the drawing scripts
+results/
+results_fig/
+results_shards/
+figures/
+tables/
+PAIRS.md

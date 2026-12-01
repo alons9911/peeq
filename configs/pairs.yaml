@@ -1,0 +1,1008 @@
+# The twelve query pairs of Table 2.
+#
+# kind: refinement  -> q2 is the refined query Q'.  `q2: auto` runs the
+#                      ERICA-style refinement search of pqde.refinement on q1 and
+#                      the constraint(s) (used for the pairs the paper leaves TBD).
+# kind: cqa         -> q2 is the consistent answer Q_Sigma(D) of q1 under the
+#                      dataset's functional dependencies.  `q1: {auto: Attr}`
+#                      applies the selection rule of Section 5.1 to Attr.
+# kind: contrast    -> two sub-populations.
+#
+# Constraints: {attr, value(s), min_share|max_share|min_count|max_count} or
+#              {where: <predicate>, ...}.
+
+A1:
+  source: "ours: replaces the draft's pair (Q' dropped a condition: not a minimal refinement); Q' from our exact ERICA-style search"
+  dataset: adult
+  kind: refinement
+  q1: "occupation = 'Craft-repair' AND hoursPerWeek >= 40"
+  q2: "occupation IN ('Adm-clerical', 'Craft-repair') AND hoursPerWeek >= 40"
+  constraints: [{attr: "gender", value: "Female", min_share: 0.25}]
+  paper: {size_q1: 5447, size_q2: 9445, share_q1: 0.047, share_q2: 0.295}
+
+A2:
+  source: "paper (Table 2): the running example of the draft"
+  dataset: adult
+  kind: refinement
+  q1: "education IN ('Bachelors', 'Masters') AND hoursPerWeek >= 50"
+  q2: "education = 'Masters' AND hoursPerWeek >= 30"
+  constraints: [{attr: gender, value: Female, min_share: 0.25}]
+  paper: {share_q1: 0.195, share_q2: 0.306, size_q1: 3055, size_q2: 2453}
+
+A3:  # TBD in the paper: chosen here, Q' produced by the refinement search
+  source: "ours: query chosen for this stack, Q' from our ERICA-style search (TBD in the draft)"
+  dataset: adult
+  kind: refinement
+  q1: "maritalStatus = 'Married-civ-spouse' AND hoursPerWeek >= 45"
+  q2: auto
+  constraints: [{attr: gender, value: Female, min_share: 0.25}]
+
+T1:
+  source: "ours: replaces the draft's pair (its Q satisfied its constraint); Q' from our exact ERICA-style search"
+  dataset: tax
+  kind: refinement
+  q1: "Rate >= 6 AND HasChild = 'Y'"
+  q2: "Rate >= 5 AND HasChild = 'Y'"
+  constraints: [{where: "Salary <= 40000", min_share: 0.3}]
+  paper: {size_q1: 33138, size_q2: 48007, share_q1: 0.279, share_q2: 0.308}
+
+T2:  # TBD in the paper (sanity check: the refinement must bring in parents)
+  source: "ours: query chosen for this stack, Q' from our ERICA-style search (TBD in the draft)"
+  dataset: tax
+  kind: refinement
+  q1: "MaritalStatus = 'S' AND HasChild = 'N' AND Salary >= 50000"
+  q2: auto
+  constraints: [{attr: HasChild, value: "Y", min_share: 0.30}]
+
+T3:  # TBD in the paper (high earners in low-tax places; constraint on taxed share)
+  source: "ours: query chosen for this stack, Q' from our ERICA-style search (TBD in the draft)"
+  dataset: tax
+  kind: refinement
+  q1: "Salary >= 60000 AND Rate <= 2"
+  q2: auto
+  constraints: [{where: "Rate > 0", min_share: 0.40}]
+
+S1:
+  source: "paper (Table 2), on the synthetic StackOverflow stand-in (not used: replaced by IPUMS)"
+  dataset: stackoverflow
+  kind: contrast
+  q1: "YearsCodePro >= 10"
+  q2: "YearsCodePro < 4"
+
+S2:
+  source: "paper (Table 2), on the synthetic StackOverflow stand-in (not used: replaced by IPUMS)"
+  dataset: stackoverflow
+  kind: contrast
+  q1: "WorkRemote = 'Fully remote'"
+  q2: "WorkRemote = 'On-site'"
+
+S3:
+  source: "paper (Table 2), on the synthetic StackOverflow stand-in (not used: replaced by IPUMS)"
+  dataset: stackoverflow
+  kind: contrast
+  q1: "JobSat > 5 AND UsingAI = 'Yes'"
+  q2: "JobSat > 5 AND UsingAI = 'No'"
+
+H1:
+  source: "paper (Table 2); constraints: our 3 FDs"
+  dataset: hospital
+  kind: cqa
+  q1: "HospitalType = 'acute care hospitals'"
+
+H2:
+  source: "paper's selection rule (Section 5.1) applied by this stack; constraints: our 3 FDs"
+  dataset: hospital
+  kind: cqa
+  q1: {auto: EmergencyService}
+
+H3:
+  source: "paper's selection rule (Section 5.1) applied by this stack; constraints: our 3 FDs"
+  dataset: hospital
+  kind: cqa
+  q1: {auto: HospitalOwner}
+
+# ---------------------------------------------------------------------------
+# Case-study pairs selected by the pair search (results/pair_search/,
+# scripts: `pqde search`).  Refinement pairs: Q' produced by the ERICA-style
+# search with categorical edits restricted to relaxing/contracting the value
+# set.  CQA pairs: consistent answers under the dataset's FDs.
+# `aggregate` is the attribute whose AVG the analyst is assumed to compute.
+
+R1:  # graduate degrees + long hours; >= 30% women
+  source: "ours: pair search of this stack (pqde run search)"
+  dataset: adult
+  kind: refinement
+  role: surprising
+  aggregate: income
+  q1: "education IN ('Masters', 'Doctorate', 'Prof-school') AND hoursPerWeek >= 50"
+  q2: "education IN ('Doctorate', 'Masters', 'Prof-school', 'Some-college') AND hoursPerWeek >= 35"
+  constraints: [{attr: gender, value: Female, min_share: 0.30}]
+
+R2:  # married professionals; >= 15% non-White
+  source: "ours: pair search of this stack (pqde run search)"
+  dataset: adult
+  kind: refinement
+  role: surprising
+  aggregate: income
+  q1: "occupation = 'Prof-specialty' AND maritalStatus = 'Married-civ-spouse'"
+  q2: "occupation IN ('Other-service', 'Prof-specialty') AND maritalStatus IN ('Married-civ-spouse', 'Never-married')"
+  constraints: [{attr: race, values: [Black, Asian-Pac-Islander, Amer-Indian-Eskimo, Other], min_share: 0.15}]
+
+R3:  # married, 40+; >= 30% women -> the refinement moves to widows and divorcees over 60
+  source: "ours: pair search of this stack (pqde run search)"
+  dataset: adult
+  kind: refinement
+  role: surprising
+  aggregate: income
+  q1: "maritalStatus = 'Married-civ-spouse' AND age >= 40"
+  q2: "maritalStatus IN ('Divorced', 'Married-civ-spouse', 'Widowed') AND age >= 61"
+  constraints: [{attr: gender, value: Female, min_share: 0.30}]
+
+R4:  # long-hours professionals; >= 25% under 30
+  source: "ours: pair search of this stack (pqde run search)"
+  dataset: adult
+  kind: refinement
+  role: surprising
+  aggregate: income
+  q1: "occupation = 'Prof-specialty' AND hoursPerWeek >= 50"
+  q2: "occupation IN ('Other-service', 'Prof-specialty') AND hoursPerWeek >= 30"
+  constraints: [{where: "age < 30", min_share: 0.25}]
+
+R5:  # low-income, low-tax filers; at least half must pay some tax
+  source: "ours: pair search of this stack (pqde run search)"
+  dataset: tax
+  kind: refinement
+  role: surprising
+  aggregate: Salary
+  q1: "Salary <= 30000 AND Rate <= 2"
+  q2: "Salary <= 30000 AND Rate <= 3.1799998"  # tightened to the exact minimal threshold (was Salary <= 30000 AND Rate <= 3.2016153)
+  constraints: [{where: "Rate > 0", min_share: 0.50}]
+
+R6:  # sanity check: dropping HasChild brings in parents and nothing else
+  source: "ours: pair search of this stack (pqde run search)"
+  dataset: tax
+  kind: refinement
+  role: sanity
+  aggregate: Rate
+  q1: "MaritalStatus = 'S' AND HasChild = 'N' AND Salary >= 50000"
+  q2: "MaritalStatus = 'S' AND Salary >= 50000"
+  constraints: [{attr: HasChild, value: "Y", min_share: 0.30}]
+
+C1:  # Pacific division under repair semantics (half of Alaska is removed)
+  dataset: tax_dirty
+  kind: cqa
+  role: surprising
+  aggregate: Rate
+  source: "ours: US Census division predicate, selected by the paper's rule (Q_Sigma drops 10-90% of Q, unevenly) and a DP visibility check; Sigma = Tax rules of Ni et al. (PVLDB 2024) without area_code -> state"
+  q1: "State IN ('AK', 'CA', 'HI', 'OR', 'WA')"
+
+C2:  # East South Central filers without children (40% of Alabama is removed)
+  dataset: tax_dirty
+  kind: cqa
+  role: surprising
+  aggregate: Rate
+  source: "ours: US Census division predicate, selected by the paper's rule (Q_Sigma drops 10-90% of Q, unevenly) and a DP visibility check; Sigma = Tax rules of Ni et al. (PVLDB 2024) without area_code -> state"
+  q1: "State IN ('AL', 'KY', 'MS', 'TN') AND HasChild = 'N'"
+
+C3:  # low-tax filers of the Pacific division (24% of the answer is removed)
+  dataset: tax_dirty
+  kind: cqa
+  role: surprising
+  aggregate: Rate
+  source: "ours: US Census division predicate, selected by the paper's rule (Q_Sigma drops 10-90% of Q, unevenly) and a DP visibility check; Sigma = Tax rules of Ni et al. (PVLDB 2024) without area_code -> state"
+  q1: "State IN ('AK', 'CA', 'HI', 'OR', 'WA') AND Rate <= 3"
+
+C4:  # the paper's H1 on the hospital benchmark
+  source: "paper (Table 2, = H1); duplicate of H1 kept for the case-study set"
+  dataset: hospital
+  kind: cqa
+  role: small-data
+  aggregate: Score
+  q1: "HospitalType = 'acute care hospitals'"
+
+# ---------------------------------------------------------------------------
+# Contrast pairs on IPUMS-CPS: the group comparisons of DPXPlain's experiments
+# (Tao et al., PVLDB 16(1), 2022; experiment-2/ipums/{default,questions}.py of
+# github.com/yuchaotao/Private-Explanation-System).  I1 is DPXPlain's default
+# question; I2-I17 are its control questions.  The aggregate is DPXPlain's AVG(INCTOT).
+# Views on, and histograms of, the group attribute are excluded (exclude_group_attrs).
+
+I1:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), default question"
+  q1: "SEX = 'Male'"
+  q2: "SEX = 'Female'"
+
+I2:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "RELATE = 'Spouse'"
+  q2: "RELATE = 'Head/householder'"
+
+I3:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "RELATE = 'Spouse'"
+  q2: "RELATE = 'Unmarried partner'"
+
+I4:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "RELATE = 'Head/householder'"
+  q2: "RELATE = 'Child'"
+
+I5:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "RELATE = 'Head/householder'"
+  q2: "RELATE = 'Parent'"
+
+I6:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "MARST = 'Married, spouse present'"
+  q2: "MARST = 'Never married/single'"
+
+I7:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "MARST = 'Divorced'"
+  q2: "MARST = 'Never married/single'"
+
+I8:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "RACE = 'White'"
+  q2: "RACE = 'Black'"
+
+I9:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "RACE = 'Asian only'"
+  q2: "RACE = 'White'"
+
+I10:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "CITIZEN = 'Born in U.S'"
+  q2: "CITIZEN = 'Not a citizen'"
+
+I11:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "CITIZEN = 'Naturalized citizen'"
+  q2: "CITIZEN = 'Born in U.S'"
+
+I12:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "CLASSWKR = 'Wage/salary, private'"
+  q2: "CLASSWKR = 'Self-employed, not incorporated'"
+
+I13:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "CLASSWKR = 'Federal government employee'"
+  q2: "CLASSWKR = 'State government employee'"
+
+I14:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "AGE = '(40, 50]'"
+  q2: "AGE = '(30, 40]'"
+
+I15:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "AGE = '(60, 70]'"
+  q2: "AGE = '(20, 30]'"
+
+I16:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "EDUC = 'Bachelor''s degree'"
+  q2: "EDUC = 'High school diploma or equivalent'"
+
+I17:
+  dataset: ipums
+  kind: contrast
+  aggregate: INCTOT
+  source: "DPXPlain (Tao et al., PVLDB 2022), control question"
+  q1: "EDUC = 'Master''s degree'"
+  q2: "EDUC = 'Bachelor''s degree'"
+
+# --- Erica ACSIncome pairs: generated by `pqde run erica` ---
+# Erica's ACSIncome benchmark (Li et al., PVLDB 17(2), 2023): queries and constraints of its
+# Figures 2-3; Q' = one of the minimal refinements Erica returned (stored by the authors),
+# chosen by `pqde run erica` (results/erica_selection/candidates.csv).
+
+ACS_Q1C1:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q1^A with C1^A; Q' chosen by story score"
+  q1: "WKHP >= 40 AND SCHL >= 19 AND COW IN ('3', '4', '5')"
+  q2: "WKHP >= 40 AND SCHL >= 19 AND COW IN ('3', '4', '5', '1')"
+  constraints:
+    - {where: "SEX = 'F' AND MAR = 1", min_count: 48884}
+    - {where: "RAC1P = 2", min_count: 15719}
+
+ACS_Q1C2:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q1^A with C2^A; Q' chosen by story score"
+  q1: "WKHP >= 40 AND SCHL >= 19 AND COW IN ('3', '4', '5')"
+  q2: "WKHP >= 41 AND SCHL >= 19 AND COW IN ('3', '4', '5')"
+  constraints:
+    - {where: "SEX = 'M' AND RELP = 1", max_count: 15249}
+    - {where: "age_bucket = '30-60' AND MAR = 3", max_count: 11498}
+
+ACS_Q2C1:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q2^A with C1^A; Q' chosen by story score"
+  q1: "WKHP <= 40 AND SCHL <= 19 AND PINCP_bucket IN ('<20K', '20K-40K')"
+  q2: "WKHP <= 40 AND SCHL <= 19 AND PINCP_bucket IN ('<20K', '20K-40K', '40K-60K')"
+  constraints:
+    - {where: "SEX = 'F' AND MAR = 1", min_count: 125492}
+    - {where: "RAC1P = 2", min_count: 69207}
+
+ACS_Q2C2:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q2^A with C2^A; Q' chosen by story score"
+  q1: "WKHP <= 40 AND SCHL <= 19 AND PINCP_bucket IN ('<20K', '20K-40K')"
+  q2: "WKHP <= 39 AND SCHL <= 19 AND PINCP_bucket IN ('<20K', '20K-40K')"
+  constraints:
+    - {where: "SEX = 'M' AND RELP = 1", max_count: 33674}
+    - {where: "age_bucket = '30-60' AND MAR = 3", max_count: 36921}
+
+ACS_Q2C3:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q2^A with C3^A; Q' chosen by story score"
+  q1: "WKHP <= 40 AND SCHL <= 19 AND PINCP_bucket IN ('<20K', '20K-40K')"
+  q2: "WKHP <= 38 AND SCHL <= 22 AND PINCP_bucket IN ('<20K', '20K-40K', '>60K')"
+  constraints:
+    - {where: "SEX = 'F' AND MAR = 1", min_count: 125492}
+    - {where: "SEX = 'M' AND RAC1P = 6", max_count: 9628}
+
+ACS_Q3C4:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q3^A with C4^A; Q' chosen by story score"
+  q1: "WKHP >= 60 AND SCHL <= 16 AND PINCP_bucket = '<20K'"
+  q2: "WKHP >= 60 AND SCHL <= 16 AND PINCP_bucket IN ('<20K', '>60K')"
+  constraints:
+    - {where: "SEX = 'F'", min_count: 1307}
+    - {where: "RAC1P = 2", min_count: 521}
+
+ACS_Q3C5:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q3^A with C5^A; Q' chosen by story score"
+  q1: "WKHP >= 60 AND SCHL <= 16 AND PINCP_bucket = '<20K'"
+  q2: "WKHP >= 60 AND SCHL <= 15 AND PINCP_bucket = '<20K'"
+  constraints:
+    - {where: "RAC1P = 1", max_count: 2829}
+    - {where: "age_bucket = '30-60'", max_count: 2280}
+
+ACS_Q3C6:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q3^A with C6^A; Q' chosen by story score"
+  q1: "WKHP >= 60 AND SCHL <= 16 AND PINCP_bucket = '<20K'"
+  q2: "WKHP >= 66 AND SCHL <= 21 AND PINCP_bucket = '<20K'"
+  constraints:
+    - {where: "RAC1P = 2", min_count: 521}
+    - {where: "age_bucket = '30-60'", max_count: 2280}
+
+ACS_Q4C7:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q4^A with C7^A; Q' chosen by story score"
+  q1: "WKHP >= 60 AND SCHL >= 22 AND PINCP_bucket = '>60K' AND COW IN ('6', '7')"
+  q2: "WKHP >= 60 AND SCHL >= 21 AND PINCP_bucket = '>60K' AND COW IN ('6', '7')"
+  constraints:
+    - {where: "SEX = 'F'", min_count: 552}
+    - {where: "RAC1P = 2", min_count: 97}
+    - {where: "MAR = 3", min_count: 239}
+
+ACS_Q4C8:
+  dataset: acsincome
+  kind: refinement
+  aggregate: PINCP
+  source: "Erica (Li et al., PVLDB 2023), Q4^A with C8^A; Q' chosen by story score"
+  q1: "WKHP >= 60 AND SCHL >= 22 AND PINCP_bucket = '>60K' AND COW IN ('6', '7')"
+  q2: "WKHP >= 60 AND SCHL >= 23 AND PINCP_bucket = '>60K' AND COW IN ('6', '7')"
+  constraints:
+    - {where: "RAC1P = 1", max_count: 1862}
+    - {where: "SEX = 'M'", max_count: 1727}
+
+# --- refinement-only experiments (approved 2026-11-27): Q' from our ERICA-style search
+#     (scripts/search_refinement_pairs.py; results/pair_search/refinement_<dataset>.csv).
+CO1:
+  source: "ours: Erica's COMPAS attributes and groups (github.com/alons9911/Query_refinement); Q' from our ERICA-style search"
+  dataset: compas
+  kind: refinement
+  q1: "priors_count >= 7"
+  q2: "priors_count >= 2"
+  constraints: [{attr: "race", value: "Caucasian", min_share: 0.3}]
+  paper: {size_q1: 1825, size_q2: 5374, share_q1: 0.228, share_q2: 0.308}
+
+CO2:
+  source: "ours: Erica's COMPAS attributes and groups (github.com/alons9911/Query_refinement); Q' from our ERICA-style search"
+  dataset: compas
+  kind: refinement
+  q1: "priors_count >= 4 AND c_charge_degree = 'felony'"
+  q2: "priors_count >= 1 AND c_charge_degree = 'felony'"
+  constraints: [{attr: "race", value: "Caucasian", min_share: 0.3}]
+  paper: {size_q1: 2442, size_q2: 5364, share_q1: 0.261, share_q2: 0.310}
+
+CO3:
+  source: "ours: Erica's COMPAS attributes and groups (github.com/alons9911/Query_refinement); Q' from our ERICA-style search"
+  dataset: compas
+  kind: refinement
+  q1: "decile_score >= 7 AND c_charge_degree = 'felony'"
+  q2: "decile_score >= 2 AND c_charge_degree = 'felony'"
+  constraints: [{attr: "race", value: "Caucasian", min_share: 0.3}]
+  paper: {size_q1: 2270, size_q2: 6034, share_q1: 0.210, share_q2: 0.303}
+
+CO4:
+  source: "ours: Erica's COMPAS attributes and groups (github.com/alons9911/Query_refinement); Q' from our ERICA-style search"
+  dataset: compas
+  kind: refinement
+  q1: "decile_score >= 7 AND is_recid = 'yes'"
+  q2: "decile_score >= 5"
+  constraints: [{attr: "sex", value: "Female", min_share: 0.18}]
+  paper: {size_q1: 1503, size_q2: 5135, share_q1: 0.131, share_q2: 0.189}
+
+CO5:
+  source: "ours: Erica's COMPAS attributes and groups (github.com/alons9911/Query_refinement); Q' from our ERICA-style search"
+  dataset: compas
+  kind: refinement
+  q1: "priors_count >= 2 AND is_recid = 'yes'"
+  q2: "priors_count >= 4 AND is_recid = 'yes'"
+  constraints: [{attr: "age_cat", value: "Greater than 45", min_share: 0.19}]
+  paper: {size_q1: 2424, size_q2: 1647, share_q1: 0.171, share_q2: 0.194}
+
+L1:
+  source: "ours: LSAC law students of Campbell et al. 2024 (Rodeo); Q' from our ERICA-style search"
+  dataset: law
+  kind: refinement
+  q1: "LSAT >= 40 AND region_first IN ('NE', 'GL')"
+  q2: "LSAT >= 29 AND region_first IN ('NE', 'GL')"
+  constraints: [{attr: "race", values: ["Black", "Hispanic", "Mexican", "Puertorican", "Amerindian"], min_share: 0.06}]
+  paper: {size_q1: 2602, size_q2: 7541, share_q1: 0.031, share_q2: 0.061}
+
+L2:
+  source: "ours: LSAC law students of Campbell et al. 2024 (Rodeo); Q' from our ERICA-style search"
+  dataset: law
+  kind: refinement
+  q1: "UGPA >= 3.5 AND region_first IN ('NE', 'GL')"
+  q2: "UGPA >= 2.9 AND region_first IN ('NE', 'GL')"
+  constraints: [{attr: "race", values: ["Black", "Hispanic", "Mexican", "Puertorican", "Amerindian"], min_share: 0.06}]
+  paper: {size_q1: 2658, size_q2: 6686, share_q1: 0.036, share_q2: 0.061}
+
+L3:
+  source: "ours: LSAC law students of Campbell et al. 2024 (Rodeo); Q' from our ERICA-style search"
+  dataset: law
+  kind: refinement
+  q1: "sander_index >= 0.8 AND region_first IN ('NE', 'GL')"
+  q2: "sander_index >= 0.629761905 AND region_first IN ('NE', 'GL')"  # tightened to the exact minimal threshold (was sander_index >= 0.619047619 AND region_first IN ('NE', 'GL'))
+  constraints: [{attr: "race", values: ["Black", "Hispanic", "Mexican", "Puertorican", "Amerindian"], min_share: 0.06}]
+  paper: {size_q1: 2897, size_q2: 7691, share_q1: 0.022, share_q2: 0.064}
+
+L4:
+  source: "ours: LSAC law students of Campbell et al. 2024 (Rodeo); Q' from our ERICA-style search"
+  dataset: law
+  kind: refinement
+  q1: "LSAT >= 40 AND region_first IN ('FW', 'SE', 'SC')"
+  q2: "LSAT >= 30 AND region_first IN ('FW', 'SE', 'SC')"
+  constraints: [{attr: "race", value: "Black", min_share: 0.03}]
+  paper: {size_q1: 2622, size_q2: 6970, share_q1: 0.010, share_q2: 0.030}
+
+L5:
+  source: "ours: LSAC law students of Campbell et al. 2024 (Rodeo); Q' from our ERICA-style search"
+  dataset: law
+  kind: refinement
+  q1: "sander_index >= 0.8 AND region_first IN ('FW', 'SE', 'SC')"
+  q2: "sander_index >= 0.651190476 AND region_first IN ('FW', 'SE', 'SC')"  # tightened to the exact minimal threshold (was sander_index >= 0.6473940678474576 AND region_first IN ('FW', 'SE', 'SC'))
+  constraints: [{attr: "race", value: "Black", min_share: 0.03}]
+  paper: {size_q1: 2896, size_q2: 7066, share_q1: 0.008, share_q2: 0.030}
+
+M1:
+  source: "ours: MEPS 2015 HC-181; Q' from our ERICA-style search"
+  dataset: meps
+  kind: refinement
+  q1: "UTILIZATION >= 20"
+  q2: "UTILIZATION >= 8"
+  constraints: [{where: "AGE < 45", min_share: 0.35}]
+  paper: {size_q1: 2986, size_q2: 7483, share_q1: 0.272, share_q2: 0.356}
+
+M2:
+  source: "ours: MEPS 2015 HC-181; Q' from our ERICA-style search"
+  dataset: meps
+  kind: refinement
+  q1: "TOTEXP >= 5000 AND HIBPDX = 'yes'"
+  q2: "TOTEXP >= 523 AND HIBPDX = 'yes'"  # tightened to the exact minimal threshold (was TOTEXP >= 484 AND HIBPDX = 'yes')
+  constraints: [{attr: "SEX", value: "M", min_share: 0.44}]
+  paper: {size_q1: 3119, size_q2: 6792, share_q1: 0.420, share_q2: 0.440}
+
+M3:
+  source: "ours: MEPS 2015 HC-181; Q' from our ERICA-style search"
+  dataset: meps
+  kind: refinement
+  q1: "HIBPDX = 'yes' AND INSCOV = 'public only'"
+  q2: "HIBPDX = 'yes' AND INSCOV IN ('private', 'public only')"
+  constraints: [{attr: "SEX", value: "M", min_share: 0.44}]
+  paper: {size_q1: 3171, size_q2: 7737, share_q1: 0.395, share_q2: 0.464}
+
+M4:
+  source: "ours: MEPS 2015 HC-181; Q' from our ERICA-style search"
+  dataset: meps
+  kind: refinement
+  q1: "UTILIZATION >= 10 AND RTHLTH IN ('fair', 'poor')"
+  q2: "UTILIZATION >= 4 AND RTHLTH IN ('fair', 'poor')"
+  constraints: [{attr: "RACE", values: ["Black", "Hispanic"], min_share: 0.5}]
+  paper: {size_q1: 1802, size_q2: 2823, share_q1: 0.462, share_q2: 0.502}
+
+M5:
+  source: "ours: MEPS 2015 HC-181; Q' from our ERICA-style search"
+  dataset: meps
+  kind: refinement
+  q1: "TOTEXP >= 5000 AND INSCOV = 'public only'"
+  q2: "TOTEXP >= 2019 AND INSCOV = 'public only'"  # tightened to the exact minimal threshold (was TOTEXP >= 1984 AND INSCOV = 'public only')
+  constraints: [{where: "AGE < 45", min_share: 0.35}]
+  paper: {size_q1: 2375, size_q2: 3857, share_q1: 0.284, share_q2: 0.351}
+
+# --- pilot (2026-11-27): Erica's stored minimal refinements on Adult, COMPAS, Healthcare (not in the experiments);
+#     scripts/erica_pilot_pairs.py, results/erica_pilot/pairs.csv
+EA1:
+  source: "Erica's stored refinement: Experiment/adult/query_change_2/Q1C1_1/query1.json + constraint1.json"
+  dataset: adult_erica
+  kind: refinement
+  q1: "education_num >= 12 AND hours_per_week >= 21 AND capital_gain >= 5501"
+  q2: "education_num >= 12 AND hours_per_week >= 21 AND capital_gain >= 2580"
+  constraints: [{where: "sex = 'Female'", min_count: 200}]
+
+EA2:
+  source: "Erica's stored refinement: Experiment/adult/query_change_2/Q1C1_1/query2.json + constraint1.json"
+  dataset: adult_erica
+  kind: refinement
+  q1: "education_num >= 14 AND hours_per_week >= 21 AND capital_gain >= 5501"
+  q2: "education_num >= 14 AND hours_per_week >= 21 AND capital_gain >= 0"
+  constraints: [{where: "sex = 'Female'", min_count: 200}]
+
+EA4:
+  source: "Erica's stored refinement: Experiment/adult/query_change_2/Q1C2_2/query1.json + constraint2.json"
+  dataset: adult_erica
+  kind: refinement
+  q1: "education_num >= 9 AND hours_per_week >= 21 AND capital_gain >= 5501"
+  q2: "education_num >= 9 AND hours_per_week >= 41 AND capital_gain >= 15025"
+  constraints: [{where: "sex = 'Female'", max_count: 20}, {where: "sex = 'Male' AND race = 'White'", max_count: 180}]
+
+EC1:
+  source: "Erica's stored refinement: Experiment/compas/query_change_2/Q1C1_1/query1.json + constraint1.json"
+  dataset: compas_erica
+  kind: refinement
+  q1: "juv_fel_count >= 1 AND decile_score >= 1 AND r_charge_degree = 'F'"
+  q2: "juv_fel_count >= 0 AND decile_score >= 1 AND r_charge_degree = 'F'"
+  constraints: [{where: "race = 'Caucasian'", min_count: 23}, {where: "age_cat = 'Greater than 45'", min_count: 15}]
+
+EC2:
+  source: "Erica's stored refinement: Experiment/compas/query_change_2/Q1C1_1/query5.json + constraint1.json"
+  dataset: compas_erica
+  kind: refinement
+  q1: "juv_fel_count >= 1 AND decile_score >= 5 AND r_charge_degree = 'F'"
+  q2: "juv_fel_count >= 0 AND decile_score >= 5 AND r_charge_degree = 'F'"
+  constraints: [{where: "race = 'Caucasian'", min_count: 23}, {where: "age_cat = 'Greater than 45'", min_count: 15}]
+
+EC3:
+  source: "Erica's stored refinement: Experiment/compas/constraint_change/Q2C1_1/query2.json + constraint11.json"
+  dataset: compas_erica
+  kind: refinement
+  q1: "juv_fel_count <= 4 AND decile_score >= 8 AND c_charge_degree = 'O'"
+  q2: "juv_fel_count <= 4 AND decile_score >= 7 AND c_charge_degree = 'O'"
+  constraints: [{where: "race = 'Caucasian'", min_count: 10}, {where: "age_cat = 'Greater than 45'", min_count: 15}]
+
+EH1:
+  source: "Erica's stored refinement: Experiment/healthcare/constraint_change2/Q1C1/query1.json + constraint11.json"
+  dataset: healthcare_erica
+  kind: refinement
+  q1: "income >= 200 AND num_children >= 3 AND county IN ('county2', 'county3')"
+  q2: "income >= 182 AND num_children >= 3 AND county IN ('county2', 'county3')"
+  constraints: [{where: "race = 'race3'", min_count: 10}, {where: "race = 'race1' AND age_group = 'group1'", min_count: 3}]
+
+EH2:
+  source: "Erica's stored refinement: Experiment/healthcare/constraint_change2/Q2C1/query2.json + constraint11.json"
+  dataset: healthcare_erica
+  kind: refinement
+  q1: "income >= 150 AND num_children <= 4 AND complications <= 8 AND county IN ('county2', 'county4')"
+  q2: "income >= 135 AND num_children <= 4 AND complications <= 8 AND county IN ('county2', 'county4')"
+  constraints: [{where: "race = 'race2'", min_count: 37}, {where: "race = 'race1' AND age_group = 'group1'", min_count: 14}]
+
+EH3:
+  source: "Erica's stored refinement: Experiment/healthcare/constraint_change2/Q3C1/query3.json + constraint11.json"
+  dataset: healthcare_erica
+  kind: refinement
+  q1: "income <= 100 AND complications >= 5 AND num_children >= 4"
+  q2: "income <= 134 AND complications >= 5 AND num_children >= 4"
+  constraints: [{where: "race = 'race2'", min_count: 8}, {where: "age_group = 'group1'", min_count: 13}]
+
+EH5:
+  source: "Erica's stored refinement: Experiment/healthcare/constraint_change2/Q1C2/query1.json + constraint21.json"
+  dataset: healthcare_erica
+  kind: refinement
+  q1: "income >= 200 AND num_children >= 3 AND county IN ('county2', 'county3')"
+  q2: "income >= 318 AND num_children >= 3 AND county IN ('county2', 'county3')"
+  constraints: [{where: "race = 'race2'", max_count: 5}, {where: "age_group = 'group2'", max_count: 283}]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Contrasts between groups on the six datasets of the paper: DPXPlain-style questions, one query
+# per group over the whole dataset, fixed before any result was seen: the dataset's demographic attributes and one or
+# two central attributes, two established groups each, both of at least 1,000 tuples. The group attribute is removed
+# from the views and the explanation attributes (pairs.py), and the disjoint outputs use the tighter sensitivities of
+# Proposition 5.1. `aggregate` is the attribute the DPXPlain-style question would average (information only).
+
+XA1:
+  source: "ours: contrast (sex), DPXPlain-style"
+  dataset: adult
+  kind: contrast
+  aggregate: income
+  q1: "gender = 'Male'"
+  q2: "gender = 'Female'"
+
+XA2:
+  source: "ours: contrast (race), DPXPlain-style"
+  dataset: adult
+  kind: contrast
+  aggregate: income
+  q1: "race = 'White'"
+  q2: "race = 'Black'"
+
+XA3:
+  source: "ours: contrast (marital status), DPXPlain-style"
+  dataset: adult
+  kind: contrast
+  aggregate: income
+  q1: "maritalStatus = 'Married-civ-spouse'"
+  q2: "maritalStatus = 'Never-married'"
+
+XA4:
+  source: "ours: contrast (education), DPXPlain-style"
+  dataset: adult
+  kind: contrast
+  aggregate: income
+  q1: "education = 'Bachelors'"
+  q2: "education = 'HS-grad'"
+
+XA5:
+  source: "ours: contrast (class of worker), DPXPlain-style"
+  dataset: adult
+  kind: contrast
+  aggregate: income
+  q1: "workclass = 'Private'"
+  q2: "workclass = 'Self-emp-not-inc'"
+
+XS1:
+  source: "DPXPlain question I1 posed on ACSIncome: contrast (sex), DPXPlain-style"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "SEX = 'M'"
+  q2: "SEX = 'F'"
+
+XS2:
+  source: "DPXPlain question I8 posed on ACSIncome: contrast (race: White, Black), DPXPlain-style"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "RAC1P = 1"
+  q2: "RAC1P = 2"
+
+XS3:
+  source: "DPXPlain question I6 posed on ACSIncome: contrast (marital status: married, never married), DPXPlain-style"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "MAR = 1"
+  q2: "MAR = 5"
+
+XS4:
+  source: "DPXPlain question I16 posed on ACSIncome: contrast (education: bachelor's degree, high school diploma or GED), DPXPlain-style"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "SCHL = 21"
+  q2: "SCHL IN (16, 17)"
+
+XS5:
+  source: "DPXPlain question I12 posed on ACSIncome: contrast (class of worker: private for-profit, self-employed not incorporated), DPXPlain-style"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "COW = '1'"
+  q2: "COW = '6'"
+
+XT1:
+  source: "ours: contrast (gender), DPXPlain-style"
+  dataset: tax
+  kind: contrast
+  aggregate: Rate
+  q1: "Gender = 'F'"
+  q2: "Gender = 'M'"
+
+XT2:
+  source: "ours: contrast (marital status), DPXPlain-style"
+  dataset: tax
+  kind: contrast
+  aggregate: Rate
+  q1: "MaritalStatus = 'S'"
+  q2: "MaritalStatus = 'M'"
+
+XT3:
+  source: "ours: contrast (children), DPXPlain-style"
+  dataset: tax
+  kind: contrast
+  aggregate: Rate
+  q1: "HasChild = 'Y'"
+  q2: "HasChild = 'N'"
+
+XC1:
+  source: "ours: contrast (race), the ProPublica question"
+  dataset: compas
+  kind: contrast
+  aggregate: decile_score
+  q1: "race = 'African-American'"
+  q2: "race = 'Caucasian'"
+
+XC2:
+  source: "ours: contrast (sex), DPXPlain-style"
+  dataset: compas
+  kind: contrast
+  aggregate: decile_score
+  q1: "sex = 'Male'"
+  q2: "sex = 'Female'"
+
+XC3:
+  source: "ours: contrast (age: under 25, over 45), DPXPlain-style"
+  dataset: compas
+  kind: contrast
+  aggregate: decile_score
+  q1: "age < 25"
+  q2: "age > 45"
+
+XC4:
+  source: "ours: contrast (charge degree), DPXPlain-style"
+  dataset: compas
+  kind: contrast
+  aggregate: decile_score
+  q1: "c_charge_degree = 'felony'"
+  q2: "c_charge_degree = 'misdemeanor'"
+
+XL1:
+  source: "ours: contrast (race), DPXPlain-style"
+  dataset: law
+  kind: contrast
+  aggregate: first_pf
+  q1: "race = 'White'"
+  q2: "race = 'Black'"
+
+XL2:
+  source: "ours: contrast (sex), DPXPlain-style"
+  dataset: law
+  kind: contrast
+  aggregate: first_pf
+  q1: "sex = 'M'"
+  q2: "sex = 'F'"
+
+XL3:
+  source: "ours: contrast (region: Northeast, Great Lakes), DPXPlain-style"
+  dataset: law
+  kind: contrast
+  aggregate: first_pf
+  q1: "region_first = 'NE'"
+  q2: "region_first = 'GL'"
+
+XM1:
+  source: "ours: contrast (sex), DPXPlain-style"
+  dataset: meps
+  kind: contrast
+  aggregate: UTILIZATION
+  q1: "SEX = 'F'"
+  q2: "SEX = 'M'"
+
+XM2:
+  source: "ours: contrast (race: White, Black), DPXPlain-style"
+  dataset: meps
+  kind: contrast
+  aggregate: UTILIZATION
+  q1: "RACE = 'White'"
+  q2: "RACE = 'Black'"
+
+XM3:
+  source: "ours: contrast (race: White, Hispanic), DPXPlain-style"
+  dataset: meps
+  kind: contrast
+  aggregate: UTILIZATION
+  q1: "RACE = 'White'"
+  q2: "RACE = 'Hispanic'"
+
+XM4:
+  source: "ours: contrast (insurance: private, public only), DPXPlain-style"
+  dataset: meps
+  kind: contrast
+  aggregate: UTILIZATION
+  q1: "INSCOV = 'private'"
+  q2: "INSCOV = 'public only'"
+
+# ---------------------------------------------------------------------------------------------------------------
+# IPUMS-CPS refinements: minimal refinements from our ERICA-style search
+# (scripts/search_refinement_pairs.py ipums; income thresholds on a 1,000-dollar grid), one per constraint plus a
+# second one on sex; chosen by hand from results/pair_search/refinement_ipums.csv (refinements that add NIU excluded).
+
+IR1:
+  source: "ours: minimal refinement from our ERICA-style search (IPUMS-CPS)"
+  dataset: ipums
+  kind: refinement
+  q1: "INCTOT >= 100000 AND CLASSWKR = 'Wage/salary, private'"
+  q2: "INCTOT >= 34000 AND CLASSWKR = 'Wage/salary, private'"
+  constraints: [{attr: SEX, value: Female, min_share: 0.4}]
+
+IR2:
+  source: "ours: minimal refinement from our ERICA-style search (IPUMS-CPS)"
+  dataset: ipums
+  kind: refinement
+  q1: "EDUC IN ('Bachelor''s degree', 'Master''s degree') AND CLASSWKR IN ('Self-employed, not incorporated', 'Self-employed, incorporated')"
+  q2: "EDUC IN ('Bachelor''s degree', 'Master''s degree') AND CLASSWKR IN ('Federal government employee', 'Self-employed, incorporated')"
+  constraints: [{attr: RACE, value: Black, min_share: 0.1}]
+
+IR3:
+  source: "ours: minimal refinement from our ERICA-style search (IPUMS-CPS)"
+  dataset: ipums
+  kind: refinement
+  q1: "INCTOT >= 100000 AND MARST = 'Married, spouse present'"
+  q2: "INCTOT >= 26000 AND MARST = 'Married, spouse present'"
+  constraints: [{attr: CITIZEN, values: ['Not a citizen', 'Naturalized citizen'], min_share: 0.15}]
+
+IR4:
+  source: "ours: minimal refinement from our ERICA-style search (IPUMS-CPS)"
+  dataset: ipums
+  kind: refinement
+  q1: "EDUC = 'Master''s degree'"
+  q2: "EDUC IN ('Associate''s degree, academic program', 'Master''s degree')"
+  constraints: [{where: "AGE IN ('(20, 30]', '(30, 40]')", min_share: 0.35}]
+
+IR5:
+  source: "ours: minimal refinement from our ERICA-style search (IPUMS-CPS)"
+  dataset: ipums
+  kind: refinement
+  q1: "INCTOT >= 100000 AND AGE IN ('(50, 60]', '(60, 70]')"
+  q2: "INCTOT >= 37000 AND AGE IN ('(50, 60]', '(60, 70]')"
+  constraints: [{attr: SEX, value: Female, min_share: 0.4}]
+
+# ---------------------------------------------------------------------------------------------------------------
+# DPXPlain's remaining questions posed on ACSIncome (no IPUMS-CPS dataset; ACSIncome, like DPXPlain's
+# IPUMS-CPS extract, is US Census Bureau household microdata). With XS1-XS5 (I1, I8, I6, I16, I12) these are 15 of
+# DPXPlain's 17 questions; I10 and I11 (citizenship) have no ACSIncome attribute.
+
+XS6:
+  source: "DPXPlain question I2 posed on ACSIncome: spouse vs householder"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "RELP = 1"
+  q2: "RELP = 0"
+
+XS7:
+  source: "DPXPlain question I3 posed on ACSIncome: spouse vs unmarried partner"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "RELP = 1"
+  q2: "RELP = 13"
+
+XS8:
+  source: "DPXPlain question I4 posed on ACSIncome: householder vs child (biological, adopted or stepchild)"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "RELP = 0"
+  q2: "RELP IN (2, 3, 4)"
+
+XS9:
+  source: "DPXPlain question I5 posed on ACSIncome: householder vs parent"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "RELP = 0"
+  q2: "RELP = 6"
+
+XS10:
+  source: "DPXPlain question I7 posed on ACSIncome: divorced vs never married"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "MAR = 3"
+  q2: "MAR = 5"
+
+XS11:
+  source: "DPXPlain question I9 posed on ACSIncome: Asian vs White"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "RAC1P = 6"
+  q2: "RAC1P = 1"
+
+XS12:
+  source: "DPXPlain question I13 posed on ACSIncome: federal vs state government employees"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "COW = '5'"
+  q2: "COW = '4'"
+
+XS13:
+  source: "DPXPlain question I14 posed on ACSIncome: age (40, 50] vs (30, 40]"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "AGEP > 40 AND AGEP <= 50"
+  q2: "AGEP > 30 AND AGEP <= 40"
+
+XS14:
+  source: "DPXPlain question I15 posed on ACSIncome: age (60, 70] vs (20, 30]"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "AGEP > 60 AND AGEP <= 70"
+  q2: "AGEP > 20 AND AGEP <= 30"
+
+XS15:
+  source: "DPXPlain question I17 posed on ACSIncome: master's vs bachelor's degree"
+  dataset: acsincome
+  kind: contrast
+  aggregate: PINCP
+  q1: "SCHL = 22"
+  q2: "SCHL = 21"
